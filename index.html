@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Insurance Charges Data Analysis</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, #1a237e, #4a148c);
+            color: white;
+            padding: 3rem 2rem;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        /* Navigation */
+        nav {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            overflow-x: auto;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        nav ul li a {
+            display: block;
+            padding: 1rem 1.2rem;
+            text-decoration: none;
+            color: #555;
+            font-weight: 500;
+            white-space: nowrap;
+            transition: color 0.3s, border-bottom 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        nav ul li a:hover,
+        nav ul li a.active {
+            color: #1a237e;
+            border-bottom-color: #1a237e;
+        }
+
+        /* Main Content */
+        main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        /* Section */
+        section {
+            margin-bottom: 3rem;
+            scroll-margin-top: 70px;
+        }
+
+        section h2 {
+            font-size: 1.8rem;
+            color: #1a237e;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        section p {
+            margin-bottom: 1rem;
+            color: #555;
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        }
+
+        .card h3 {
+            font-size: 1.2rem;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .card p {
+            font-size: 0.95rem;
+            color: #666;
+            margin-bottom: 1rem;
+        }
+
+        .card img {
+            width: 100%;
+            border-radius: 8px;
+            border: 1px solid #eee;
+        }
+
+        /* KPI Grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .kpi-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .kpi-card .kpi-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1a237e;
+        }
+
+        .kpi-card .kpi-label {
+            font-size: 0.85rem;
+            color: #888;
+            margin-top: 0.3rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Two column layout */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 1.5rem;
+        }
+
+        /* Insights list */
+        .insights-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .insights-list li {
+            padding: 0.8rem 1rem;
+            margin-bottom: 0.5rem;
+            background: #f8f9fa;
+            border-left: 4px solid #1a237e;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.95rem;
+        }
+
+        .insights-list li strong {
+            color: #1a237e;
+        }
+
+        /* Model table */
+        .model-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .model-table th,
+        .model-table td {
+            padding: 0.8rem 1.2rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .model-table th {
+            background: #f8f9fa;
+            color: #1a237e;
+            font-weight: 600;
+        }
+
+        .model-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .badge-best {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: #888;
+            font-size: 0.9rem;
+            border-top: 1px solid #e0e0e0;
+            margin-top: 2rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8rem;
+            }
+
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            nav ul li a {
+                padding: 0.8rem 0.8rem;
+                font-size: 0.85rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Insurance Charges Data Analysis</h1>
+    <p>Exploring the key factors that drive medical insurance costs using exploratory data analysis and machine learning</p>
+</header>
+
+<nav>
+    <ul>
+        <li><a href="#overview" class="active">Overview</a></li>
+        <li><a href="#distributions">Distributions</a></li>
+        <li><a href="#drivers">Cost Drivers</a></li>
+        <li><a href="#correlations">Correlations</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#models">Models</a></li>
+        <li><a href="#insights">Insights</a></li>
+    </ul>
+</nav>
+
+<main>
+
+    <!-- Overview Section -->
+    <section id="overview">
+        <h2>Dataset Overview</h2>
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-value">1,338</div>
+                <div class="kpi-label">Records</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-value">$13,270</div>
+                <div class="kpi-label">Avg Charges</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-value">39</div>
+                <div class="kpi-label">Avg Age</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-value">30.7</div>
+                <div class="kpi-label">Avg BMI</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-value">20.5%</div>
+                <div class="kpi-label">Smokers</div>
+            </div>
+        </div>
+        <p>The dataset contains medical insurance records from four US regions, capturing demographic and lifestyle factors alongside the insurance charges billed.</p>
+    </section>
+
+    <!-- Distributions -->
+    <section id="distributions">
+        <h2>Feature Distributions</h2>
+        <div class="grid-2">
+            <div class="card">
+                <h3>Numerical Features</h3>
+                <p>Age is fairly uniform (18-64), BMI is normally distributed (~30), and charges are right-skewed with a long tail driven by smokers.</p>
+                <img src="images/01_numerical_distributions.png" alt="Numerical distributions">
+            </div>
+            <div class="card">
+                <h3>Categorical Features</h3>
+                <p>Gender is balanced, ~80% are non-smokers, and regions are roughly equal (~325 each).</p>
+                <img src="images/02_categorical_distributions.png" alt="Categorical distributions">
+            </div>
+        </div>
+    </section>
+
+    <!-- Cost Drivers -->
+    <section id="drivers">
+        <h2>What Drives Insurance Charges?</h2>
+
+        <div class="card">
+            <h3>Smoking Status — The Biggest Factor</h3>
+            <p>Smokers pay on average 3.8x more than non-smokers ($32,050 vs $8,434).</p>
+            <img src="images/03_charges_by_smoker.png" alt="Charges by smoker status">
+        </div>
+
+        <div class="grid-2">
+            <div class="card">
+                <h3>Age vs Charges</h3>
+                <p>Clear upward trend with age. Smokers form a distinct high-cost band above non-smokers at every age.</p>
+                <img src="images/04_age_vs_charges.png" alt="Age vs charges scatter">
+            </div>
+            <div class="card">
+                <h3>BMI vs Charges</h3>
+                <p>BMI above 30 (obesity threshold) combined with smoking creates a high-cost cluster exceeding $30K.</p>
+                <img src="images/05_bmi_vs_charges.png" alt="BMI vs charges scatter">
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="card">
+                <h3>Region & Sex</h3>
+                <p>Minimal variation across regions and between sexes — these are weak predictors of charges.</p>
+                <img src="images/06_charges_by_region_sex.png" alt="Charges by region and sex">
+            </div>
+            <div class="card">
+                <h3>Number of Children</h3>
+                <p>No clear trend — having more dependants does not significantly increase individual charges.</p>
+                <img src="images/07_charges_by_children.png" alt="Charges by children">
+            </div>
+        </div>
+    </section>
+
+    <!-- Correlations -->
+    <section id="correlations">
+        <h2>Correlation Analysis</h2>
+        <div class="card">
+            <h3>Feature Correlation Heatmap</h3>
+            <p>Smoker status (0.79) and age (0.30) show the strongest correlations with charges. BMI has moderate correlation (0.20).</p>
+            <img src="images/08_correlation_heatmap.png" alt="Correlation heatmap">
+        </div>
+    </section>
+
+    <!-- Feature Engineering -->
+    <section id="features">
+        <h2>Feature Engineering</h2>
+        <div class="card">
+            <h3>Age Groups & BMI Categories by Smoking Status</h3>
+            <p>Derived features reveal that the interaction between BMI category and smoking status is critical — obese smokers in every age group face dramatically higher charges.</p>
+            <img src="images/09_feature_engineering.png" alt="Feature engineering analysis">
+        </div>
+    </section>
+
+    <!-- Models -->
+    <section id="models">
+        <h2>Predictive Models</h2>
+
+        <div class="card">
+            <h3>Model Performance Comparison</h3>
+            <table class="model-table">
+                <thead>
+                    <tr>
+                        <th>Model</th>
+                        <th>R² Score</th>
+                        <th>MAE</th>
+                        <th>RMSE</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Linear Regression</td>
+                        <td>0.7836</td>
+                        <td>$4,181</td>
+                        <td>$5,796</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>Random Forest</td>
+                        <td>0.8651</td>
+                        <td>$2,550</td>
+                        <td>$4,576</td>
+                        <td><span class="badge badge-best">Best</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="grid-2">
+            <div class="card">
+                <h3>Actual vs Predicted</h3>
+                <p>Random Forest captures non-linear patterns (smoker x BMI interaction) much better than Linear Regression.</p>
+                <img src="images/10_model_comparison.png" alt="Model comparison">
+            </div>
+            <div class="card">
+                <h3>Feature Importance</h3>
+                <p>Smoker status dominates, followed by BMI and age. Region and sex contribute minimally.</p>
+                <img src="images/11_feature_importance.png" alt="Feature importance">
+            </div>
+        </div>
+    </section>
+
+    <!-- Insights -->
+    <section id="insights">
+        <h2>Key Insights & Recommendations</h2>
+        <div class="card">
+            <ul class="insights-list">
+                <li><strong>Smoking is the #1 cost driver</strong> — smokers pay 3.8x more ($32K vs $8.4K average)</li>
+                <li><strong>Age increases costs steadily</strong> — each additional year adds ~$250-300 in charges</li>
+                <li><strong>BMI amplifies smoking risk</strong> — obese smokers form a distinct $30K+ cluster</li>
+                <li><strong>Region and sex are negligible</strong> — premiums shouldn't vary much by geography or gender</li>
+                <li><strong>Random Forest captures interactions</strong> — R² of 0.87 vs 0.78 for linear models</li>
+                <li><strong>Recommendation:</strong> Target wellness programmes at smokers with high BMI for maximum cost reduction</li>
+            </ul>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    <p>Insurance Charges Data Analysis Project | Built with Python, Pandas, Seaborn & Scikit-learn</p>
+</footer>
+
+<script>
+    // Smooth scrolling and active nav highlighting
+    const navLinks = document.querySelectorAll('nav a');
+    const sections = document.querySelectorAll('section');
+
+    // Smooth scroll
+    navLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            const target = document.querySelector(link.getAttribute('href'));
+            target.scrollIntoView({ behavior: 'smooth' });
+        });
+    });
+
+    // Active nav on scroll
+    window.addEventListener('scroll', () => {
+        let current = '';
+        sections.forEach(section => {
+            const sectionTop = section.offsetTop - 100;
+            if (window.scrollY >= sectionTop) {
+                current = section.getAttribute('id');
+            }
+        });
+        navLinks.forEach(link => {
+            link.classList.remove('active');
+            if (link.getAttribute('href') === `#${current}`) {
+                link.classList.add('active');
+            }
+        });
+    });
+</script>
+
+</body>
+</html>
